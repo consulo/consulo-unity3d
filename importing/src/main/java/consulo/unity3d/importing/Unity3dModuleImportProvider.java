@@ -72,6 +72,11 @@ public class Unity3dModuleImportProvider implements ModuleImportProvider<UnityMo
         return context;
     }
 
+    @Override
+    public String getId() {
+        return "unity3d";
+    }
+
     @Nonnull
     @Override
     public LocalizeValue getName() {
