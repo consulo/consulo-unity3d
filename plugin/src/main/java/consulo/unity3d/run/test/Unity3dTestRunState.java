@@ -32,10 +32,10 @@ import consulo.execution.test.sm.runner.GeneralToSMTRunnerEventsConvertor;
 import consulo.execution.test.sm.runner.OutputToGeneralTestEventsConverter;
 import consulo.execution.test.sm.runner.SMTRunnerConsoleProperties;
 import consulo.execution.test.sm.ui.AttachToProcessListener;
-import consulo.execution.test.sm.ui.SMTRunnerConsoleView;
+import consulo.execution.test.sm.ui.BaseSMTRunnerConsoleView;
+import consulo.execution.test.sm.ui.SMTRunnerConsoleViewFactory;
 import consulo.execution.test.sm.ui.SMTRunnerUIActionsHandler;
-import consulo.execution.test.sm.ui.SMTestRunnerResultsForm;
-import consulo.execution.test.sm.ui.statistic.StatisticsPanel;
+import consulo.execution.test.sm.ui.SMTestRunnerResultsViewer;
 import consulo.process.ExecutionException;
 import consulo.process.ProcessHandler;
 import consulo.process.ProcessOutputTypes;
@@ -79,7 +79,7 @@ public class Unity3dTestRunState implements RunProfileState
 
 		String splitterPropertyName = SMTestRunnerConnectionUtil.getSplitterPropertyName(TEST_FRAMEWORK_NAME);
 
-		final SMTRunnerConsoleView consoleView = new SMTRunnerConsoleView(testConsoleProperties, splitterPropertyName);
+		final BaseSMTRunnerConsoleView consoleView = SMTRunnerConsoleViewFactory.getInstance().createConsoleView(testConsoleProperties, splitterPropertyName);
 
 		final SimpleReference<UUID> ref = SimpleReference.create();
 
@@ -88,9 +88,7 @@ public class Unity3dTestRunState implements RunProfileState
 			@Override
 			public void onAttachToProcess(@Nonnull ProcessHandler processHandler)
 			{
-				SMTestRunnerResultsForm resultsForm = consoleView.getResultsViewer();
-
-				ref.set(attachEventsProcessors(consoleView.getProperties(), resultsForm, resultsForm.getStatisticsPane(), processHandler, TEST_FRAMEWORK_NAME));
+				ref.set(attachEventsProcessors(consoleView.getProperties(), consoleView.getResultsViewer(), processHandler, TEST_FRAMEWORK_NAME));
 			}
 		});
 		consoleView.setHelpId("reference.runToolWindow.testResultsTab");
@@ -121,8 +119,7 @@ public class Unity3dTestRunState implements RunProfileState
 	}
 
 	private static UUID attachEventsProcessors(@Nonnull final TestConsoleProperties consoleProperties,
-			final SMTestRunnerResultsForm resultsViewer,
-			final StatisticsPanel statisticsPane,
+			final SMTestRunnerResultsViewer resultsViewer,
 			final ProcessHandler processHandler,
 			@Nonnull final String testFrameworkName)
 	{
@@ -144,8 +141,6 @@ public class Unity3dTestRunState implements RunProfileState
 		eventsProcessor.addEventsListener(resultsViewer);
 		// subscribes test runner's actions on results viewer events
 		resultsViewer.addEventsListener(uiActionsHandler);
-		// subscribes statistics tab viewer on event processor
-		eventsProcessor.addEventsListener(statisticsPane.createTestEventsListener());
 
 		processHandler.addProcessListener(new ProcessAdapter()
 		{
