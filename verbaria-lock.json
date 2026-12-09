@@ -1,22 +1,13 @@
 {
   "lockVersion" : 1,
-  "server" : "https://i.verbaria.org/",
   "project" : "consulo-unity3d",
   "projectVersion" : "master",
-  "generatedAt" : "2026-06-03T18:26:07.717703431Z",
+  "sourceLocale" : "en-US",
+  "generatedAt" : "2026-12-09T14:15:28.745485832Z",
   "documents" : {
     "consulo.unity3d.Unity3dLocalize" : {
       "source" : {
-        "revision" : 1,
-        "sig" : "782259d1d3470c9494562253c5657182"
-      },
-      "translations" : {
-        "en-US" : {
-          "sig" : "6b715e230421f13063ef71c66cee00c0",
-          "state" : "Approved",
-          "total" : 20,
-          "translators" : [ "Valery Semenchuk <vistall.valeriy@gmail.com>" ]
-        }
+        "sig" : "cfd8b598f07b2b2b8102e8f67d1e4dd2"
       }
     }
   }
