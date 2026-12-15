@@ -50,11 +50,11 @@ public class UnityFileOpener {
             .line(body.line - 1)
             .build();
 
-        Editor editor = FileEditorManager.getInstance(openedProject).openTextEditor(descriptor, true);
-
-        if (editor != null) {
-            IdeFocusManager.getGlobalInstance().doWhenFocusSettlesDown(() -> editor.getComponent().grabFocus());
-        }
+        FileEditorManager.getInstance(openedProject).openTextEditorAsync(descriptor, true).whenComplete((editor, error) -> {
+            if (editor != null) {
+                IdeFocusManager.getGlobalInstance().doWhenFocusSettlesDown(() -> editor.getComponent().grabFocus());
+            }
+        });
     }
 
     private UnityFileOpener() {
