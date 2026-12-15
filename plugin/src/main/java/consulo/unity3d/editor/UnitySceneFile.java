@@ -16,6 +16,10 @@
 
 package consulo.unity3d.editor;
 
+import consulo.util.concurrent.coroutine.Coroutine;
+import consulo.navigation.NavigationResult;
+import consulo.navigation.NavigationRequest;
+import consulo.navigation.Navigatable;
 import consulo.language.Language;
 import consulo.language.impl.psi.LightElement;
 import consulo.language.psi.NavigatablePsiElement;
@@ -42,12 +46,14 @@ public class UnitySceneFile extends LightElement implements NavigatablePsiElemen
     }
 
     @Override
-    public void navigate(boolean requestFocus) {
-        if ("unity".equals(myVirtualFile.getName())) {
-            return;
-        }
-        UnityOpenScene p = new UnityOpenScene(myVirtualFile.getPath());
-        UnityEditorCommunication.request(getProject(), p, false);
+    public Coroutine<NavigationRequest, NavigationResult> navigateAsync() {
+        return Navigatable.uiNavigation(request -> {
+            if ("unity".equals(myVirtualFile.getName())) {
+                return;
+            }
+            UnityOpenScene p = new UnityOpenScene(myVirtualFile.getPath());
+            UnityEditorCommunication.request(getProject(), p, false);
+        });
     }
 
     @Override

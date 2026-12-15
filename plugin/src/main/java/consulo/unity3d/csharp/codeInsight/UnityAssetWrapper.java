@@ -16,6 +16,10 @@
 
 package consulo.unity3d.csharp.codeInsight;
 
+import consulo.util.concurrent.coroutine.Coroutine;
+import consulo.navigation.NavigationResult;
+import consulo.navigation.NavigationRequest;
+import consulo.navigation.NavigateOptions;
 import consulo.fileEditor.FileEditorManager;
 import consulo.language.impl.psi.FakePsiElement;
 import consulo.language.psi.PsiElement;
@@ -86,22 +90,15 @@ class UnityAssetWrapper extends FakePsiElement implements Navigatable
 	}
 
 	@Override
-	public void navigate(boolean b)
+	public Coroutine<NavigationRequest, NavigationResult> navigateAsync()
 	{
-		OpenFileDescriptor descriptor = OpenFileDescriptorFactory.getInstance(myProject).builder(myVirtualFile).offset(myOffset).build();
-		FileEditorManager.getInstance(myProject).openTextEditor(descriptor, true);
+		return OpenFileDescriptorFactory.getInstance(myProject).builder(myVirtualFile).offset(myOffset).build().navigateAsync();
 	}
 
 	@Override
-	public boolean canNavigate()
+	public NavigateOptions calcNavigateOptions()
 	{
-		return true;
-	}
-
-	@Override
-	public boolean canNavigateToSource()
-	{
-		return false;
+		return NavigateOptions.NAVIGATE;
 	}
 
 	@Override
