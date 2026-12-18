@@ -13,13 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package consulo.unity3d.jsonApi;
 
 import consulo.annotation.component.ExtensionImpl;
 import consulo.application.Application;
-import consulo.application.ApplicationManager;
-import consulo.application.util.function.Computable;
+import consulo.application.ReadAction;
 import consulo.builtinWebServer.json.JsonPostRequestHandler;
 import consulo.language.editor.WriteCommandAction;
 import consulo.localize.LocalizeValue;
@@ -28,9 +26,7 @@ import consulo.module.content.ModuleRootManager;
 import consulo.module.content.layer.ModifiableRootModel;
 import consulo.project.Project;
 import consulo.project.ProjectManager;
-import consulo.project.ui.notification.Notification;
 import consulo.project.ui.notification.NotificationService;
-import consulo.project.ui.notification.NotificationType;
 import consulo.unity3d.base.UnityNotificationGroup;
 import consulo.unity3d.base.jsonApi.UnityPingPong;
 import consulo.unity3d.base.jsonApi.UnitySetDefines;
@@ -45,7 +41,7 @@ import java.util.TreeSet;
 
 /**
  * @author VISTALL
- * @since 28-Aug-16
+ * @since 2016-08-28
  */
 @ExtensionImpl
 public class UnitySetDefinesHandler extends JsonPostRequestHandler<UnitySetDefines> {
@@ -66,33 +62,30 @@ public class UnitySetDefinesHandler extends JsonPostRequestHandler<UnitySetDefin
     }
 
     private static void updateDefines(@Nonnull UnitySetDefines unitySetDefines) {
-        ModifiableRootModel modifiableRootModel = ApplicationManager.getApplication().runReadAction(new Computable<ModifiableRootModel>() {
-            @Override
-            public ModifiableRootModel compute() {
-                VirtualFile maybeProjectDir = LocalFileSystem.getInstance().findFileByPath(unitySetDefines.projectPath);
-                if (maybeProjectDir == null) {
-                    return null;
-                }
-
-                Project project = null;
-                Project[] openProjects = ProjectManager.getInstance().getOpenProjects();
-                for (Project openProject : openProjects) {
-                    if (maybeProjectDir.equals(openProject.getBaseDir())) {
-                        project = openProject;
-                        break;
-                    }
-                }
-                if (project == null) {
-                    return null;
-                }
-
-                Module rootModule = Unity3dModuleExtensionUtil.getRootModule(project);
-                if (rootModule == null) {
-                    return null;
-                }
-
-                return ModuleRootManager.getInstance(rootModule).getModifiableModel();
+        ModifiableRootModel modifiableRootModel = ReadAction.compute(() -> {
+            VirtualFile maybeProjectDir = LocalFileSystem.getInstance().findFileByPath(unitySetDefines.projectPath);
+            if (maybeProjectDir == null) {
+                return null;
             }
+
+            Project project = null;
+            Project[] openProjects = ProjectManager.getInstance().getOpenProjects();
+            for (Project openProject : openProjects) {
+                if (maybeProjectDir.equals(openProject.getBaseDir())) {
+                    project = openProject;
+                    break;
+                }
+            }
+            if (project == null) {
+                return null;
+            }
+
+            Module rootModule = Unity3dModuleExtensionUtil.getRootModule(project);
+            if (rootModule == null) {
+                return null;
+            }
+
+            return ModuleRootManager.getInstance(rootModule).getModifiableModel();
         });
 
         if (modifiableRootModel == null) {
