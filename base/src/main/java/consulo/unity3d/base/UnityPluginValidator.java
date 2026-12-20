@@ -13,7 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package consulo.unity3d.base;
 
 import com.google.gson.Gson;
@@ -51,7 +50,7 @@ import consulo.util.collection.ArrayUtil;
 import consulo.util.collection.SmartList;
 import consulo.util.io.PathUtil;
 import consulo.util.lang.StringUtil;
-import consulo.util.lang.function.ThrowableConsumer;
+import consulo.util.lang.function.ThrowingConsumer;
 import consulo.virtualFileSystem.VirtualFile;
 import jakarta.annotation.Nonnull;
 
@@ -62,7 +61,7 @@ import java.util.function.Consumer;
 
 /**
  * @author VISTALL
- * @since 26-Jul-16
+ * @since 2016-07-26
  */
 @ExtensionImpl
 public class UnityPluginValidator implements BackgroundStartupActivity {
@@ -206,7 +205,7 @@ public class UnityPluginValidator implements BackgroundStartupActivity {
         });
     }
 
-    public static boolean doActionOnSuffixFile(VirtualFile parentFile, ThrowableConsumer<VirtualFile, IOException> consumer, String suffix) {
+    public static boolean doActionOnSuffixFile(VirtualFile parentFile, ThrowingConsumer<VirtualFile, IOException> consumer, String suffix) {
         VirtualFile parent = parentFile.getParent();
         if (parent == null) {
             return false;
@@ -215,7 +214,7 @@ public class UnityPluginValidator implements BackgroundStartupActivity {
         VirtualFile metaFile = parent.findChild(parentFile.getName() + suffix);
         if (metaFile != null) {
             try {
-                consumer.consume(metaFile);
+                consumer.acceptWithException(metaFile);
             }
             catch (IOException e) {
                 LOG.error(e);
